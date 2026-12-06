@@ -31,6 +31,13 @@ Os dados ficam em `data/comercio.json`; imagens enviadas no cadastro de produtos
 
 Pedidos iniciam em `Pedido realizado`. O administrador atribui um entregador e pode marcar o pedido como `Pedido enviado`; o entregador atribuído confirma a entrega como `Pedido entregue`.
 
+## Diagramas entregáveis
+
+- [Diagrama de casos de uso](./docs/diagrama-casos-de-uso.puml)
+- [Diagrama de classes de domínio](./docs/diagrama-classes-dominio.puml)
+
+Os arquivos `.puml` são fontes PlantUML editáveis. Podem ser renderizados como SVG ou PNG com uma extensão PlantUML no VS Code para inclusão em slides ou exportação em PDF.
+
 ## Verificação
 
 ```powershell
