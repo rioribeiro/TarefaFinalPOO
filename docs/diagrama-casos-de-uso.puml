@@ -1,0 +1,75 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Visitante" as visitante
+actor "Cliente" as cliente
+actor "Entregador" as entregador
+actor "Administrador" as admin
+
+rectangle "Sistema de Comércio Eletrônico" {
+  usecase "Abrir conta\n(cliente ou entregador)" as UC_Conta
+  usecase "Entrar e sair do sistema" as UC_Login
+
+  usecase "Listar produtos\n(com imagens)" as UC_Produtos
+  usecase "Pesquisar por nome\nou descrição" as UC_Pesquisar
+  usecase "Filtrar por categoria" as UC_Filtrar
+  usecase "Visualizar carrinho\n(com imagens)" as UC_Carrinho
+  usecase "Finalizar compra" as UC_Compra
+  usecase "Consultar compras\n(itens e imagens)" as UC_Historico
+  usecase "Visualizar e editar\npróprio perfil" as UC_PerfilCliente
+
+  usecase "Visualizar e editar\npróprio perfil" as UC_PerfilEntregador
+  usecase "Visualizar entregas\natribuídas" as UC_Entregas
+  usecase "Confirmar entrega" as UC_Confirmar
+
+  usecase "Manter categorias" as UC_Categorias
+  usecase "Manter produtos\n(incluindo imagens)" as UC_ManterProdutos
+  usecase "Manter clientes" as UC_Clientes
+  usecase "Manter entregadores" as UC_Entregadores
+  usecase "Reajustar preços" as UC_Reajustar
+  usecase "Listar vendas\n(com situação da entrega)" as UC_Vendas
+  usecase "Atribuir pedido\na entregador" as UC_Atribuir
+  usecase "Marcar pedido como enviado" as UC_Enviar
+}
+
+visitante -- UC_Conta
+visitante -- UC_Login
+
+cliente -- UC_Login
+cliente -- UC_Produtos
+cliente -- UC_Pesquisar
+cliente -- UC_Filtrar
+cliente -- UC_Carrinho
+cliente -- UC_Compra
+cliente -- UC_Historico
+cliente -- UC_PerfilCliente
+
+entregador -- UC_Login
+entregador -- UC_PerfilEntregador
+entregador -- UC_Entregas
+entregador -- UC_Confirmar
+
+admin -- UC_Login
+admin -- UC_Categorias
+admin -- UC_ManterProdutos
+admin -- UC_Clientes
+admin -- UC_Entregadores
+admin -- UC_Reajustar
+admin -- UC_Vendas
+admin -- UC_Atribuir
+admin -- UC_Enviar
+
+note right of UC_Enviar
+  Estados do pedido:
+  Pedido realizado
+  Pedido enviado
+  Pedido entregue
+end note
+
+note bottom of admin
+  O administrador é uma conta com perfil administrativo.
+  Clientes e entregadores também são tipos de conta do sistema.
+end note
+@enduml

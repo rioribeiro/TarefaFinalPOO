@@ -1,0 +1,72 @@
+@startuml
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+class Categoria <<record>> {
+  +id: long
+  +nome: String
+}
+
+class Produto <<record>> {
+  +id: long
+  +nome: String
+  +categoriaId: long
+  +descricao: String
+  +preco: BigDecimal
+  +estoque: int
+  +imagem: String
+}
+
+class Cliente <<record>> {
+  +id: long
+  +nome: String
+  +email: String
+  +fone: String
+  +salt: String
+  +senhaHash: String
+  +admin: boolean
+  +entregador: boolean
+}
+
+class Venda <<record>> {
+  +id: long
+  +clienteId: long
+  +clienteNome: String
+  +data: String
+  +itens: List<VendaItem>
+  +total: BigDecimal
+  +entregadorId: long
+  +statusEntrega: String
+}
+
+class VendaItem <<record>> {
+  +produtoId: long
+  +produtoNome: String
+  +quantidade: int
+  +precoUnitario: BigDecimal
+  +imagem: String
+}
+
+Categoria "1" -- "0..*" Produto : categoriaId
+Cliente "1" -- "0..*" Venda : clienteId\n(comprador)
+Cliente "0..1" -- "0..*" Venda : entregadorId\n(responsável pela entrega)
+Venda "1" *-- "1..*" VendaItem : itens
+VendaItem ..> Produto : produtoId\n(dados do produto no momento da compra)
+
+note bottom of Cliente
+  A mesma entidade Cliente representa os perfis
+  cliente, entregador ou administrador.
+  Os campos admin e entregador identificam o perfil.
+end note
+
+note bottom of VendaItem
+  Nome, preço e imagem são registrados como cópia
+  dos dados do produto para preservar o histórico.
+end note
+
+note bottom of Produto
+  O carrinho não é uma entidade/classe própria:
+  é persistido como itens por cliente em BancoDados.Estado.
+end note
+@enduml
