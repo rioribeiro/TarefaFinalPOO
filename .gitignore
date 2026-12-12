@@ -25,4 +25,4 @@ replay_pid*
 
 # Maven build output and local commerce data
 target/
-data/
+
