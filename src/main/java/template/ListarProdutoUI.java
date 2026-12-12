@@ -10,11 +10,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class ListarProdutoUI {
+    private static final int COLUNAS_POR_LINHA = 3;
+
     private ListarProdutoUI() {
     }
 
     public static void main(Cliente cliente) {
-        Jt.header("Produtos").use();
+        Jt.header("Encontre seu próximo produto").use();
+        Jt.text("Explore o catálogo, filtre por categoria e adicione itens ao seu carrinho.")
+                .use();
         List<Categoria> categorias = new ArrayList<>();
         categorias.add(new Categoria(0, "Todas"));
         categorias.addAll(Service.categoriaListar());
@@ -30,41 +34,50 @@ public final class ListarProdutoUI {
             Jt.info("Nenhum produto corresponde à pesquisa.").use();
             return;
         }
-        Jt.table(UIUtil.linhasProdutos(produtos)).use();
-        for (Produto produto : produtos) {
-            UIUtil.exibirImagem(produto.imagem(), produto.nome());
-            Jt.markdown(
-                    "**" + produto.nome() + "** — " + produto.descricao()
-                            + "  \nPreço: " + UIUtil.moeda(produto.preco())
-                            + " · Estoque: " + produto.estoque())
+        Jt.text(produtos.size() + (produtos.size() == 1
+                ? " produto encontrado"
+                : " produtos encontrados")).use();
+
+        for (int inicio = 0; inicio < produtos.size(); inicio += COLUNAS_POR_LINHA) {
+            var colunas = Jt.columns(COLUNAS_POR_LINHA)
+                    .key("cliente-catalogo-linha-" + inicio)
+                    .border(true)
                     .use();
-        }
-        Jt.subheader("Adicionar ao carrinho").use();
-        Produto selecionado = Jt.selectbox("Produto", produtos)
-                .formatFunction(produto -> produto.nome() + " — " + UIUtil.moeda(produto.preco()))
-                .key("cliente-produto")
-                .use();
-        if (selecionado.estoque() == 0) {
-            Jt.info("Este produto está sem estoque.").use();
-            return;
-        }
-        var form = Jt.form().key("cliente-carrinho-form").use();
-        int quantidade = Jt.numberInput("Quantidade", Integer.class)
-                .minValue(1)
-                .value(1)
-                .key("cliente-quantidade")
-                .use(form);
-        if (Jt.formSubmitButton("Adicionar ao carrinho")
-                .key("cliente-adicionar")
-                .use(form)) {
-            try {
-                CarrinhoUI.salvarCarrinho(
-                        Service.carrinhoAdicionar(
-                                cliente.id(), CarrinhoUI.lerCarrinho(),
-                                selecionado.id(), quantidade));
-                Jt.success("Produto adicionado ao carrinho.").use();
-            } catch (IllegalArgumentException ex) {
-                Jt.error(ex.getMessage()).use();
+            int fim = Math.min(inicio + COLUNAS_POR_LINHA, produtos.size());
+            for (int indice = inicio; indice < fim; indice++) {
+                Produto produto = produtos.get(indice);
+                var coluna = colunas.col(indice - inicio);
+                UIUtil.exibirImagem(produto.imagem(), produto.nome(), coluna);
+                Jt.text(UIUtil.nomeCategoria(produto.categoriaId())).use(coluna);
+                Jt.subheader(produto.nome()).use(coluna);
+                Jt.text(produto.descricao()).use(coluna);
+                Jt.markdown("### " + UIUtil.moeda(produto.preco())).use(coluna);
+
+                if (produto.estoque() == 0) {
+                    Jt.info("Indisponível no momento.").use(coluna);
+                    continue;
+                }
+
+                Jt.text("Disponível para compra").use(coluna);
+                int quantidade = Jt.numberInput("Quantidade", Integer.class)
+                        .minValue(1)
+                        .maxValue(produto.estoque())
+                        .value(1)
+                        .key("cliente-quantidade-" + produto.id())
+                        .use(coluna);
+                if (Jt.button("Adicionar ao carrinho")
+                        .key("cliente-adicionar-" + produto.id())
+                        .use(coluna)) {
+                    try {
+                        CarrinhoUI.salvarCarrinho(
+                                Service.carrinhoAdicionar(
+                                        cliente.id(), CarrinhoUI.lerCarrinho(),
+                                        produto.id(), quantidade));
+                        Jt.success("Produto adicionado ao carrinho.").use();
+                    } catch (IllegalArgumentException ex) {
+                        Jt.error(ex.getMessage()).use();
+                    }
+                }
             }
         }
     }

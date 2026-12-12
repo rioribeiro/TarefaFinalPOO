@@ -1,6 +1,7 @@
 package template;
 
 import io.javelit.core.Jt;
+import io.javelit.core.JtContainer;
 import model.Categoria;
 import model.CategoriaDAO;
 import model.Produto;
@@ -48,14 +49,29 @@ public final class UIUtil {
     }
 
     public static void exibirImagem(String nomeImagem, String legenda) {
-        Path imagem = Service.caminhoImagem(nomeImagem);
-        if (imagem == null) {
-            return;
-        }
+        exibirImagem(nomeImagem, legenda, null);
+    }
+
+    public static void exibirImagem(
+            String nomeImagem, String legenda, JtContainer container) {
+        String imagemNome = nomeImagem == null || nomeImagem.isBlank()
+                ? "produto-padrao.svg"
+                : nomeImagem;
+        Path imagem = Service.caminhoImagem(imagemNome);
         if (Files.isRegularFile(imagem)) {
-            Jt.image(imagem).caption(legenda).width(240).use();
+            var componente = Jt.image(imagem).caption(legenda).width("stretch");
+            if (container == null) {
+                componente.use();
+            } else {
+                componente.use(container);
+            }
         } else {
-            Jt.info("Imagem indisponível para " + legenda + ".").use();
+            String mensagem = "Imagem indisponível para " + legenda + ".";
+            if (container == null) {
+                Jt.info(mensagem).use();
+            } else {
+                Jt.info(mensagem).use(container);
+            }
         }
     }
 

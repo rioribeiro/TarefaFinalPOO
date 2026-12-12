@@ -22,7 +22,7 @@ Os dados ficam em `data/comercio.json`; imagens enviadas no cadastro de produtos
 
 ## Funcionalidades
 
-- Cadastro, edição e exibição de imagens de produtos no catálogo, carrinho e histórico de compras.
+- Catálogo em cartões; imagens de produtos no catálogo, carrinho e histórico de compras, com ilustração padrão para produtos sem foto cadastrada.
 - Busca de produtos por nome ou descrição e filtro por categoria.
 - Abertura de conta como cliente ou entregador e edição do perfil.
 - Gerenciamento administrativo de entregadores.
